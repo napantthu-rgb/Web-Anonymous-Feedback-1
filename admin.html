@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        body { font-family: sans-serif; background: #e9ecef; padding: 20px; }
+        .admin-container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h2 { border-bottom: 2px solid #007bff; padding-bottom: 10px; color: #333; }
+        .feedback-item { background: #f8f9fa; padding: 15px; border-left: 5px solid #007bff; margin-bottom: 10px; border-radius: 4px; position: relative; }
+        .date { font-size: 12px; color: #666; margin-bottom: 5px; }
+        .content { font-size: 16px; color: #222; }
+        .btn-delete { color: red; cursor: pointer; float: right; font-size: 14px; }
+        #loginOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; display: flex; justify-content: center; align-items: center; z-index: 100; }
+    </style>
+</head>
+<body>
+
+<!-- ระบบ Login แบบง่าย -->
+<div id="loginOverlay">
+    <div style="text-align: center;">
+        <h3>Admin Access</h3>
+        <input type="password" id="passInput" placeholder="ใส่รหัสผ่าน (ลอง: 1234)" style="padding: 10px; border-radius: 5px; border: 1px solid #ddd;">
+        <button onclick="checkPass()" style="padding: 10px; background: #333; color: white; border: none; border-radius: 5px; cursor: pointer;">เข้าสู่ระบบ</button>
+    </div>
+</div>
+
+<div class="admin-container">
+    <h2>ข้อความ Feedback ทั้งหมด</h2>
+    <div id="feedbackList">
+        <!-- ข้อความจะแสดงที่นี่ -->
+    </div>
+    <button onclick="clearAll()" style="margin-top: 20px; background: #dc3545; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer;">ลบข้อความทั้งหมด</button>
+    <br><br>
+    <a href="index.html">กลับหน้าหลัก</a>
+</div>
+
+<script>
+    // รหัสผ่าน Admin (ตั้งค่าที่นี่)
+    const ADMIN_PASS = "1234";
+
+    function checkPass() {
+        const pass = document.getElementById('passInput').value;
+        if (pass === ADMIN_PASS) {
+            document.getElementById('loginOverlay').style.display = 'none';
+            loadFeedbacks();
+        } else {
+            alert("รหัสผ่านไม่ถูกต้อง");
+        }
+    }
+
+    function loadFeedbacks() {
+        const listDiv = document.getElementById('feedbackList');
+        const feedbacks = JSON.parse(localStorage.getItem('feedbacks')) || [];
+        
+        if (feedbacks.length === 0) {
+            listDiv.innerHTML = "<p>ยังไม่มีข้อความส่งเข้ามา</p>";
+            return;
+        }
+
+        // เรียงจากใหม่ไปเก่า
+        feedbacks.reverse();
+
+        listDiv.innerHTML = feedbacks.map(item => `
+            <div class="feedback-item">
+                <span class="btn-delete" onclick="deleteItem(${item.id})">ลบ</span>
+                <div class="date">${item.date}</div>
+                <div class="content">${item.content}</div>
+            </div>
+        `).join('');
+    }
+
+    function deleteItem(id) {
+        if (!confirm("ต้องการลบข้อความนี้ใช่ไหม?")) return;
+        let feedbacks = JSON.parse(localStorage.getItem('feedbacks')) || [];
+        feedbacks = feedbacks.filter(item => item.id !== id);
+        localStorage.setItem('feedbacks', JSON.stringify(feedbacks));
+        loadFeedbacks();
+    }
+
+    function clearAll() {
+        if (!confirm("ต้องการล้างข้อมูลทั้งหมดใช่ไหม?")) return;
+        localStorage.removeItem('feedbacks');
+        loadFeedbacks();
+    }
+</script>
+
+</body>
+</html>
